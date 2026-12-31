@@ -1,0 +1,21 @@
+import coin
+def main():
+    coin1=coin.Coin()
+    coin2=coin.Coin()
+    coin3=coin.Coin()
+    print("i HAVE 3 COINS WITH THIS SIDES UP:")
+    print("COIN 1:",coin1.get_sideup())
+    print("COIN 2:",coin2.get_sideup())
+    print("COIN 3:",coin3.get_sideup())
+    print()
+    print("I am tossing all thress coins...")
+    print()
+    coin1.toss()
+    coin2.toss()
+    coin3.toss()
+    print("Now Here are the sides that are up:")
+    print("COIN 1:",coin1.get_sideup())
+    print("COIN 2:",coin2.get_sideup())
+    print("COIN 3:",coin3.get_sideup())
+if __name__ == "__main__":
+    main()
