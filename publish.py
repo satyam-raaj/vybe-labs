@@ -12,24 +12,27 @@ def split_output(path, source):
     """Read a final example transcript as data. Never evaluate the program."""
     ext = path.suffix.lower()
     if ext == '.py':
-        import ast, tokenize, io
+        import tokenize, io
         try:
-            body = ast.parse(source).body
-            if len(body) < 2 or not isinstance(body[-1], ast.Expr):
+            # A final, standalone top-level string, even if other lines have syntax errors.
+            items=tokenize.generate_tokens(io.StringIO(source).readline)
+            skip={tokenize.NL,tokenize.NEWLINE,tokenize.INDENT,tokenize.DEDENT,tokenize.ENDMARKER,tokenize.COMMENT}
+            last=None
+            previous=None
+            for item in items:
+                if item.type not in skip:
+                    previous,last=last,item
+            if not previous or last.type!=tokenize.STRING or last.start[1]!=0:
                 return None
-            node = body[-1].value
-            if not isinstance(node, ast.Constant) or not isinstance(node.value, str) or node.col_offset:
+            if previous.type==tokenize.OP and previous.string not in (')',']','}',';'):
                 return None
-            before, tail = source.splitlines(keepends=True), node.lineno - 1
-            text = ''.join(before[tail:])
-            tokens = tokenize.generate_tokens(io.StringIO(text).readline)
-            token = next(tokens)
-            if token.type != tokenize.STRING or token.string != text:
-                return None
+            text=last.string
+            before=source.split('\n')
+            tail=last.start[0]-1
             match = re.fullmatch(r"""[rR]?("{3}|'{3})(.*)\1""", text, re.S)
             if not match:
                 return None
-            code, output = ''.join(before[:tail]).rstrip(), match[2]
+            code, output = '\n'.join(before[:tail]).rstrip(), match[2]
         except (SyntaxError, ValueError, RecursionError, tokenize.TokenError, StopIteration):
             return None
     elif ext in {'.cpp','.c','.java','.js','.cs','.sql'} and source.endswith('*/'):
@@ -75,6 +78,8 @@ for sem in range(1,9):
         if example:
             row['code'], row['output'] = example
         if not row['code'] or len(p.name)>120: raise ValueError(p)
+        row['labId']=hashlib.sha256(p.as_posix().encode()).hexdigest()[:24]
+        row['fileRev']=hashlib.sha256(json.dumps(row,sort_keys=True).encode()).hexdigest()[:24]
         rows.append(row)
     rows.sort(key=lambda x:(x['folder'].casefold(),x['file'].casefold()))
     revision=hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()[:24] if rows else ''
