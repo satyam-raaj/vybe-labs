@@ -1,0 +1,13 @@
+{
+  "files.exclude": {
+    "semester-*/**/*.vybe.json": true,
+    "semester-*/**/*.output.txt": true,
+    "semester-*/**/*.question.txt": true,
+    "semester-*/**/__pycache__": true,
+    "semester-*/**/*.pyc": true,
+    "semester-*/cpp/**/a.out": true,
+    "semester-*/cpp/**/*.o": true,
+    "semester-*/cpp/**/*.exe": true,
+    "semester-2/cpp/01-addition": true
+  }
+}
