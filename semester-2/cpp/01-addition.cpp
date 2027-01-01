@@ -5,3 +5,6 @@ int main() {
     std::cout << a + b << '\n';
     return 0;
 }
+
+
+/* Output: 20 */
