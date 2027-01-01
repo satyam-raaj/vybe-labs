@@ -14,3 +14,11 @@ V_mult=v1 * v2
 print("Element-wise multiplication of vectors:", V_mult)
 dot_product= np.dot(v1, v2)
 print("Dot product of vectors:", dot_product)
+
+"""Vector 1: [1 2 3]
+Vector 2: [4 5 6]
+Addition of vectors: [5 7 9]
+Subtraction of vectors: [-3 -3 -3]
+Scalar multiplication of vector 1 by 3 : [3 6 9]
+Element-wise multiplication of vectors: [ 4 10 18]
+Dot product of vectors: 32"""
