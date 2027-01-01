@@ -8,6 +8,44 @@ def read(p):
     if p.is_symlink() or not p.is_file() or p.stat().st_size>65536:
         raise ValueError(f'Expected a regular UTF-8 file up to 64 KiB: {p}')
     return p.read_text(encoding='utf-8-sig').rstrip()
+def split_output(path, source):
+    """Read a final example transcript as data. Never evaluate the program."""
+    ext = path.suffix.lower()
+    if ext == '.py':
+        import ast, tokenize, io
+        try:
+            body = ast.parse(source).body
+            if len(body) < 2 or not isinstance(body[-1], ast.Expr):
+                return None
+            node = body[-1].value
+            if not isinstance(node, ast.Constant) or not isinstance(node.value, str) or node.col_offset:
+                return None
+            before, tail = source.splitlines(keepends=True), node.lineno - 1
+            text = ''.join(before[tail:])
+            tokens = tokenize.generate_tokens(io.StringIO(text).readline)
+            token = next(tokens)
+            if token.type != tokenize.STRING or token.string != text:
+                return None
+            match = re.fullmatch(r"""[rR]?("{3}|'{3})(.*)\1""", text, re.S)
+            if not match:
+                return None
+            code, output = ''.join(before[:tail]).rstrip(), match[2]
+        except (SyntaxError, ValueError, RecursionError, tokenize.TokenError, StopIteration):
+            return None
+    elif ext in {'.cpp','.c','.java','.js','.cs','.sql'} and source.endswith('*/'):
+        start = source.rfind('\n/*')
+        if start < 0:
+            return None
+        code, output = source[:start].rstrip(), source[start+3:-2]
+        if '*/' in output or not re.match(r'(?i)\s*output[ \t]*(?::|\n)', output):
+            return None
+    else:
+        return None
+    output = output.strip('\n')
+    output = re.sub(r'(?i)^[ \t]*output[ \t]*:?[ \t]*\n', '', output, count=1)
+    output = re.sub(r'(?i)^[ \t]*output[ \t]*:[ \t]?', '', output, count=1) if '\n' not in output else output
+    return (code, output) if code and output.strip() else None
+
 for sem in range(1,9):
     root=Path(f'semester-{sem}')
     if root.is_symlink(): raise ValueError(root)
@@ -33,6 +71,9 @@ for sem in range(1,9):
             row.pop('output',None)
             if saved['sha']==hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest():
                 row['output']=saved['output']
+        example = split_output(p, row['code'])
+        if example:
+            row['code'], row['output'] = example
         if not row['code'] or len(p.name)>120: raise ValueError(p)
         rows.append(row)
     rows.sort(key=lambda x:(x['folder'].casefold(),x['file'].casefold()))
