@@ -44,3 +44,20 @@ x = a.astype("int")
 y = b.astype("int")
 print(x.dtype, y.dtype)
 print(np.linalg.solve(x, y))
+
+
+
+'''Enter the no. of rows: 2
+Enter the no. of columns: 2
+Enter the element of A at [1][1]:1
+Enter the element of A at [1][2]:2
+Enter the element of A at [2][1]:3
+Enter the element of A at [2][2]:4
+Enter element B at [1][1]: 1
+Enter element B at [2][1]: 2
+(2, 2) (2, 1)
+[[1. 2. 1.]
+ [3. 4. 2.]]
+int64 int64
+[[0. ]
+ [0.5]]'''
